@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grimoire · Table</title>
+  <meta name="robots" content="noindex" />
+  <link rel="stylesheet" href="/shared/style/base.css?v=23" />
+  <link rel="stylesheet" href="/table/style/table.css?v=23" />
+</head>
+<body>
+
+<!-- ── Join ──────────────────────────────────────────────────────── -->
+<div id="join-screen" class="join">
+  <div class="join__atmo"></div>
+  <div class="join__panel">
+    <div class="join__rune">ᚷ</div>
+    <h1 class="join__title">GRIMOIRE</h1>
+    <p class="join__sub">Player Display</p>
+    <form id="join-form" class="join__form" autocomplete="off">
+      <input id="join-id" class="join__input" type="text"
+        placeholder="Session code" maxlength="6"
+        spellcheck="false" autocapitalize="characters"
+        aria-label="Session code" />
+      <button class="join__btn" type="submit">Enter the World</button>
+      <p id="join-error" class="join__error" hidden></p>
+    </form>
+  </div>
+</div>
+
+<!-- ── Table ─────────────────────────────────────────────────────── -->
+<div id="table" hidden>
+  <canvas id="map-canvas"  class="table__canvas"></canvas>
+  <canvas id="env-canvas"  class="table__canvas table__canvas--env"></canvas>
+  <canvas id="ov-canvas"   class="table__canvas table__canvas--ov"></canvas>
+  <canvas id="ann-canvas"  class="table__canvas table__canvas--ann"></canvas>
+
+  <!-- Curtain — animated ink wash -->
+  <div id="curtain" class="curtain" hidden>
+    <div class="curtain__veil"></div>
+    <div class="curtain__content">
+      <!-- Naudiz rune: vertical staff + diagonal strake -->
+      <svg class="curtain__rune-svg" viewBox="0 0 120 150" aria-hidden="true">
+        <path class="curtain__rune-path"
+          d="M60 10 L60 140 M60 48 L84 78"/>
+      </svg>
+      <p class="curtain__label">The DM Prepares</p>
+    </div>
+  </div>
+
+  <!-- HUD — top center, very subtle -->
+  <div class="table__hud">
+    <div id="hud-dot"  class="hud__dot"></div>
+    <span id="hud-id"  class="hud__id"></span>
+    <span id="hud-sep" class="hud__sep" hidden>·</span>
+    <span id="hud-tod" class="hud__tod"></span>
+  </div>
+</div>
+
+<script type="module" src="/table/script/table.js?v=23"></script>
+</body>
+</html>

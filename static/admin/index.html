@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grimoire · Admin</title>
+  <meta name="robots" content="noindex" />
+  <link rel="stylesheet" href="/shared/style/base.css?v=3" />
+  <style>
+    body { display:flex; align-items:center; justify-content:center; min-height:100dvh; padding:2rem 1rem; }
+
+    .admin { width: min(480px, 100%); display: flex; flex-direction: column; gap: 1.5rem; }
+
+    .admin__title {
+      font-size: 0.68rem; font-weight: 700; letter-spacing: 0.3em;
+      color: var(--gold-hi); text-transform: uppercase; text-align: center;
+    }
+
+    .gate {
+      display: flex; flex-direction: column; gap: 0.75rem;
+      padding: 1.5rem; background: rgba(12,8,20,0.8);
+      border: 1px solid rgba(196,43,43,0.2); border-radius: 14px;
+    }
+    .gate__label { font-size: 0.62rem; letter-spacing: 0.12em; color: var(--bone-muted); text-transform: uppercase; }
+    .gate__input {
+      padding: 0.75rem 1rem; width: 100%;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px; color: var(--bone); font-size: 0.85rem;
+      transition: border-color .12s;
+    }
+    .gate__input:focus { border-color: var(--crimson-hi); }
+    .gate__btn {
+      padding: 0.7rem; background: var(--crimson); border-radius: 10px;
+      color: var(--bone); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.15em;
+      text-transform: uppercase; transition: background .12s;
+    }
+    .gate__btn:active { background: var(--crimson-hi); }
+    .gate__error { font-size: 0.68rem; color: var(--danger-hi); }
+
+    .panel { display: flex; flex-direction: column; gap: 1rem; }
+    .panel__toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .panel__create {
+      display: flex; align-items: center; gap: 6px;
+      padding: 6px 14px; border-radius: 9px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+      font-size: 0.62rem; letter-spacing: 0.1em; color: var(--bone-muted);
+      transition: background .12s;
+    }
+    .panel__create:active { background: rgba(255,255,255,0.12); }
+
+    .accounts { display: flex; flex-direction: column; gap: 6px; }
+    .acc {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; border-radius: 12px;
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+    }
+    .acc__dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .acc__dot--active  { background: var(--safe-hi); box-shadow: 0 0 5px var(--safe-hi); }
+    .acc__dot--revoked { background: var(--danger-hi); }
+    .acc__info { flex: 1; min-width: 0; }
+    .acc__label { font-size: 0.75rem; font-weight: 600; color: var(--bone); }
+    .acc__key   { font-size: 0.62rem; color: var(--bone-muted); letter-spacing: 0.08em; }
+    .acc__btns  { display: flex; gap: 6px; }
+    .acc__btn {
+      padding: 4px 10px; border-radius: 7px; font-size: 0.6rem; letter-spacing: 0.08em;
+      transition: background .12s;
+    }
+    .acc__btn--copy   { background: rgba(255,255,255,0.06); color: var(--bone-muted); border: 1px solid rgba(255,255,255,0.1); }
+    .acc__btn--upload { background: rgba(255,255,255,0.06); color: var(--bone-muted); border: 1px solid rgba(255,255,255,0.1); }
+    .acc__btn--upload.is-on { background: rgba(34,197,94,0.12); color: var(--safe-hi); border-color: rgba(34,197,94,0.35); }
+    .acc__btn--revoke { background: rgba(245,158,11,0.1);   color: var(--warn-hi);   border: 1px solid rgba(245,158,11,0.2); }
+    .acc__btn--delete { background: rgba(239,68,68,0.1);    color: var(--danger-hi); border: 1px solid rgba(239,68,68,0.2); }
+    .acc__btn:active { opacity: .75; }
+
+    .empty { font-size: 0.7rem; color: var(--bone-muted); text-align: center; padding: 1rem; }
+    .back { font-size: 0.6rem; letter-spacing: 0.12em; color: var(--bone-dim); text-align: center; transition: color .12s; }
+    .back:hover { color: var(--bone-muted); }
+  </style>
+</head>
+<body>
+<div class="admin">
+  <p class="admin__title">Grimoire · Admin</p>
+
+  <div id="gate-wrap" class="gate">
+    <label class="gate__label">Admin Key</label>
+    <input id="admin-key" class="gate__input" type="password" placeholder="Admin key" autocomplete="off" />
+    <button id="gate-btn" class="gate__btn">Authenticate</button>
+    <p id="gate-err" class="gate__error" hidden>Invalid admin key</p>
+  </div>
+
+  <div id="panel" class="panel" hidden>
+    <div class="panel__toolbar">
+      <span style="font-size:.62rem;letter-spacing:.2em;color:var(--gold-hi);text-transform:uppercase">Accounts</span>
+      <button id="create-btn" class="panel__create">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:13px;height:13px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Account
+      </button>
+    </div>
+    <div id="accounts-list" class="accounts"></div>
+  </div>
+
+  <a class="back" href="/">← Back to portal</a>
+</div>
+
+<script>
+  let adminKey = '';
+
+  document.getElementById('gate-btn').addEventListener('click', async () => {
+    const key = document.getElementById('admin-key').value.trim();
+    const res = await fetch('/api/admin/accounts', { headers: { 'X-Admin-Key': key } });
+    if (!res.ok) { document.getElementById('gate-err').hidden = false; return; }
+    adminKey = key;
+    document.getElementById('gate-wrap').hidden = true;
+    document.getElementById('panel').hidden = false;
+    render(await res.json());
+  });
+
+  document.getElementById('create-btn').addEventListener('click', async () => {
+    const label = prompt('Label for new account:') || 'unnamed';
+    const res = await fetch('/api/admin/accounts', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Key': adminKey },
+      body: JSON.stringify({ label }),
+    });
+    if (!res.ok) return;
+    const acc = await res.json();
+    alert(`New account — save these, the password is shown once:\n\nID: ${acc.id}\nPassword: ${acc.password}`);
+    reload();
+  });
+
+  async function reload() {
+    const res = await fetch('/api/admin/accounts', { headers: { 'X-Admin-Key': adminKey } });
+    render(await res.json());
+  }
+
+  function render(accounts) {
+    const el = document.getElementById('accounts-list');
+    if (!accounts.length) { el.innerHTML = '<p class="empty">No accounts</p>'; return; }
+    el.innerHTML = accounts.map(a => `
+      <div class="acc">
+        <div class="acc__dot acc__dot--${a.active ? 'active' : 'revoked'}"></div>
+        <div class="acc__info">
+          <div class="acc__label">${a.label}</div>
+          <div class="acc__key">${a.id}</div>
+        </div>
+        <div class="acc__btns">
+          <button class="acc__btn acc__btn--upload ${a.can_upload ? 'is-on' : ''}" data-upload="${a.id}" data-allow="${a.can_upload ? '0' : '1'}">${a.can_upload ? 'Uploads ✓' : 'Uploads'}</button>
+          <button class="acc__btn acc__btn--copy" data-copy="${a.id}">Copy</button>
+          <button class="acc__btn acc__btn--delete" data-del="${a.id}">Delete</button>
+        </div>
+      </div>`).join('');
+
+    el.querySelectorAll('[data-copy]').forEach(b =>
+      b.addEventListener('click', () => navigator.clipboard.writeText(b.dataset.copy).catch(() => {})));
+
+    el.querySelectorAll('[data-upload]').forEach(b =>
+      b.addEventListener('click', async () => {
+        await fetch(`/api/admin/accounts/${b.dataset.upload}/upload`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Key': adminKey },
+          body: JSON.stringify({ allow: b.dataset.allow === '1' }),
+        });
+        reload();
+      }));
+
+    el.querySelectorAll('[data-del]').forEach(b =>
+      b.addEventListener('click', async () => {
+        if (!confirm('Delete account?')) return;
+        await fetch(`/api/admin/accounts/${b.dataset.del}`, {
+          method: 'DELETE', headers: { 'X-Admin-Key': adminKey },
+        });
+        reload();
+      }));
+  }
+</script>
+</body>
+</html>

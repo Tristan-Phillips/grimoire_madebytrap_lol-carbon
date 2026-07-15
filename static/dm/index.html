@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Grimoire · DM</title>
+  <meta name="robots" content="noindex" />
+  <link rel="stylesheet" href="/shared/style/base.css?v=23" />
+  <link rel="stylesheet" href="/dm/style/dm.css?v=32" />
+  <style>
+    /* ── Rune intro gate ──────────────────────────────────────────── */
+    .gate {
+      position: fixed; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2rem; z-index: 100;
+      background: var(--bg);
+    }
+    .gate[hidden] { display: none !important; }
+
+    .gate__bg {
+      position: absolute; inset: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 60% 50% at 50% 40%, rgba(139,26,26,0.08) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 30% at 50% 55%, rgba(196,146,42,0.04) 0%, transparent 60%);
+    }
+
+    .gate__stage {
+      position: relative; width: 240px; height: 240px; flex-shrink: 0;
+    }
+    .gate__ring {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+    }
+    .gate__ring-draw {
+      transform-origin: center; transform: rotate(-90deg);
+      animation: ring-draw 1.6s ease-out 0.3s forwards;
+    }
+    .gate__ring-inner {
+      transform-origin: center; transform: rotate(-90deg);
+      animation: ring-draw 1.2s ease-out 0.8s forwards;
+    }
+    @keyframes ring-draw { to { stroke-dashoffset: 0; } }
+
+    .gate__rune {
+      position: absolute; top: 50%; left: 50%;
+      font-family: var(--serif); font-size: 0.95rem;
+      color: var(--gold-hi); opacity: 0;
+      text-shadow: 0 0 8px var(--gold);
+      animation: rune-appear 0.4s ease-out forwards;
+      user-select: none;
+    }
+    .gate__rune[data-i="0"] { transform: translate(calc(-50% + 0px),   calc(-50% - 112px)); animation-delay: 0.4s; }
+    .gate__rune[data-i="1"] { transform: translate(calc(-50% + 79px),  calc(-50% - 79px));  animation-delay: 0.55s; }
+    .gate__rune[data-i="2"] { transform: translate(calc(-50% + 112px), calc(-50% + 0px));   animation-delay: 0.7s; }
+    .gate__rune[data-i="3"] { transform: translate(calc(-50% + 79px),  calc(-50% + 79px));  animation-delay: 0.85s; }
+    .gate__rune[data-i="4"] { transform: translate(calc(-50% + 0px),   calc(-50% + 112px)); animation-delay: 1.0s; }
+    .gate__rune[data-i="5"] { transform: translate(calc(-50% - 79px),  calc(-50% + 79px));  animation-delay: 1.15s; }
+    .gate__rune[data-i="6"] { transform: translate(calc(-50% - 112px), calc(-50% + 0px));   animation-delay: 1.3s; }
+    .gate__rune[data-i="7"] { transform: translate(calc(-50% - 79px),  calc(-50% - 79px));  animation-delay: 1.45s; }
+    @keyframes rune-appear {
+      from { opacity: 0; filter: blur(4px); }
+      to   { opacity: 0.75; filter: blur(0); }
+    }
+
+    .gate__orb {
+      position: absolute; top: 50%; left: 50%;
+      width: 20px; height: 20px; transform: translate(-50%, -50%);
+      border-radius: 50%; background: var(--crimson-hi);
+      box-shadow: 0 0 12px 4px var(--crimson-glow), 0 0 32px 8px rgba(139,26,26,0.2);
+      opacity: 0; animation: orb-pulse 2.5s ease-in-out 1.6s infinite;
+    }
+    @keyframes orb-pulse {
+      0%,100% { opacity:.7; box-shadow: 0 0 12px 4px var(--crimson-glow), 0 0 32px 8px rgba(139,26,26,0.2); }
+      50%     { opacity:1;  box-shadow: 0 0 20px 8px var(--crimson-glow), 0 0 48px 16px rgba(139,26,26,0.3); }
+    }
+
+    .gate__text {
+      text-align: center; opacity: 0;
+      animation: fade-up 0.7s ease-out 1.7s forwards;
+    }
+    .gate__title {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 6vw, 3.2rem); font-weight: 700;
+      letter-spacing: 0.12em; color: var(--bone);
+      text-shadow: 0 0 40px rgba(139,26,26,0.5), 0 2px 0 rgba(0,0,0,0.8);
+      margin-bottom: 0.35rem;
+    }
+    .gate__sub {
+      font-size: 0.65rem; letter-spacing: 0.25em;
+      color: var(--bone-muted); text-transform: uppercase;
+    }
+
+    .gate__form-wrap {
+      display: flex; flex-direction: column; align-items: center; gap: 0.65rem;
+      width: min(320px, 88vw);
+      opacity: 0; animation: fade-up 0.6s ease-out 2.1s forwards;
+    }
+    .gate__input {
+      width: 100%; padding: 0.8rem 1rem;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(139,26,26,0.35);
+      border-radius: 10px;
+      color: var(--bone); font-size: 1.05rem;
+      letter-spacing: 0.2em; text-align: center; text-transform: uppercase;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .gate__input:focus {
+      border-color: var(--crimson-hi);
+      box-shadow: 0 0 0 3px var(--crimson-dim);
+    }
+    .gate__btn {
+      width: 100%; padding: 0.85rem;
+      background: var(--crimson); border-radius: 10px;
+      color: var(--bone); font-size: 0.78rem; font-weight: 700;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      transition: background .15s, box-shadow .15s;
+    }
+    .gate__btn:hover { background: var(--crimson-hi); box-shadow: 0 0 24px var(--crimson-glow); }
+    .gate__error { font-size: 0.68rem; color: var(--danger-hi); text-align: center; }
+
+    .gate__form-wrap[hidden] { display: none !important; }
+    .gate__input--plain {
+      text-transform: none; letter-spacing: normal;
+      text-align: left; font-size: 0.95rem;
+    }
+    .gate__link {
+      background: none; color: var(--bone-muted);
+      font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase;
+      text-decoration: underline; text-underline-offset: 3px;
+      padding: 0.25rem; transition: color .15s;
+    }
+    .gate__link:hover { color: var(--gold-hi); }
+    .gate__btn--ghost {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(196,146,42,0.35);
+      color: var(--gold-hi);
+    }
+    .gate__btn--ghost:hover { background: rgba(196,146,42,0.12); box-shadow: none; }
+    .gate__creds-note {
+      font-size: 0.72rem; color: var(--gold-hi); text-align: center;
+      letter-spacing: 0.06em; line-height: 1.4;
+    }
+    .gate__creds-row { display: flex; flex-direction: column; gap: 0.3rem; width: 100%; }
+    .gate__creds-row span {
+      font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--bone-muted);
+    }
+
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .gate__ring-draw, .gate__ring-inner { stroke-dashoffset: 0; }
+      .gate__rune { opacity: 0.75; }
+      .gate__orb { opacity: 0.7; animation: none; }
+      .gate__text, .gate__form-wrap { opacity: 1; }
+    }
+
+    /* ── Confirm modal ────────────────────────────────────────────── */
+    .confirm {
+      position: fixed; inset: 0; z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      padding: 1.5rem;
+      background: rgba(3,2,6,0.72); backdrop-filter: blur(6px);
+      animation: confirm-fade 0.18s ease-out;
+    }
+    .confirm[hidden] { display: none !important; }
+    .confirm__box {
+      width: min(340px, 100%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.8rem;
+      padding: 1.9rem 1.6rem 1.5rem;
+      background: rgba(14,9,18,0.96);
+      border: 1px solid rgba(139,26,26,0.4); border-radius: 16px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.6), 0 0 48px rgba(139,26,26,0.12);
+      text-align: center;
+      animation: confirm-rise 0.2s ease-out;
+    }
+    .confirm__rune {
+      font-family: var(--serif); font-size: 1.6rem;
+      color: var(--gold-hi); text-shadow: 0 0 12px var(--gold);
+      line-height: 1;
+    }
+    .confirm__title {
+      font-family: var(--serif); font-size: 1.25rem; font-weight: 700;
+      letter-spacing: 0.04em; color: var(--bone);
+    }
+    .confirm__text { font-size: 0.74rem; line-height: 1.5; color: var(--bone-muted); }
+    .confirm__actions { display: flex; gap: 0.6rem; width: 100%; margin-top: 0.4rem; }
+    .confirm__btn {
+      flex: 1; padding: 0.7rem;
+      border-radius: 10px; font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.14em; text-transform: uppercase;
+      transition: background .15s, box-shadow .15s, border-color .15s;
+    }
+    .confirm__btn--ghost {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12); color: var(--bone-muted);
+    }
+    .confirm__btn--ghost:hover { background: rgba(255,255,255,0.1); color: var(--bone); }
+    .confirm__btn--danger { background: var(--crimson); color: var(--bone); }
+    .confirm__btn--danger:hover { background: var(--crimson-hi); box-shadow: 0 0 24px var(--crimson-glow); }
+    @keyframes confirm-fade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes confirm-rise { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .confirm, .confirm__box { animation: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Gate ─────────────────────────────────────────────────────── -->
+<div id="gate" class="gate">
+  <div class="gate__bg" aria-hidden="true"></div>
+
+  <div class="gate__stage" aria-hidden="true">
+    <svg class="gate__ring" viewBox="0 0 240 240" fill="none">
+      <circle cx="120" cy="120" r="100" stroke="rgba(139,26,26,0.25)" stroke-width="1"/>
+      <circle class="gate__ring-draw" cx="120" cy="120" r="100"
+        stroke="#8B1A1A" stroke-width="1.5"
+        stroke-dasharray="628" stroke-dashoffset="628" stroke-linecap="round"/>
+      <circle cx="120" cy="120" r="72" stroke="rgba(196,146,42,0.12)" stroke-width="1" stroke-dasharray="3 6"/>
+      <circle class="gate__ring-inner" cx="120" cy="120" r="72"
+        stroke="rgba(196,146,42,0.35)" stroke-width="1"
+        stroke-dasharray="452" stroke-dashoffset="452" stroke-linecap="round"/>
+    </svg>
+    <span class="gate__rune" data-i="0">ᚠ</span>
+    <span class="gate__rune" data-i="1">ᚢ</span>
+    <span class="gate__rune" data-i="2">ᚦ</span>
+    <span class="gate__rune" data-i="3">ᚨ</span>
+    <span class="gate__rune" data-i="4">ᚱ</span>
+    <span class="gate__rune" data-i="5">ᚲ</span>
+    <span class="gate__rune" data-i="6">ᚷ</span>
+    <span class="gate__rune" data-i="7">ᚹ</span>
+    <div class="gate__orb" aria-hidden="true"></div>
+  </div>
+
+  <div class="gate__text">
+    <h1 class="gate__title">Grimoire</h1>
+    <p class="gate__sub">Dungeon Master</p>
+  </div>
+
+  <form id="gate-form" class="gate__form-wrap" autocomplete="off">
+    <input id="gate-id" class="gate__input" type="text"
+      placeholder="xxx-xxx-xxx" maxlength="11"
+      spellcheck="false" autocomplete="off"
+      inputmode="text" aria-label="Portal ID" />
+    <input id="gate-pass" class="gate__input gate__input--plain" type="password"
+      placeholder="password" spellcheck="false" autocomplete="off"
+      aria-label="Password" />
+    <button class="gate__btn" type="submit">Enter the Portal</button>
+    <p id="gate-error" class="gate__error" hidden>Invalid credentials</p>
+    <button type="button" id="gate-forge" class="gate__link">Forge a new portal</button>
+  </form>
+
+  <div id="gate-creds" class="gate__form-wrap" hidden>
+    <p class="gate__creds-note">Save these — they are shown only once.</p>
+    <label class="gate__creds-row"><span>Portal ID</span>
+      <input id="creds-id" class="gate__input gate__input--plain" readonly /></label>
+    <label class="gate__creds-row"><span>Password</span>
+      <input id="creds-pass" class="gate__input gate__input--plain" readonly /></label>
+    <button type="button" id="creds-copy" class="gate__btn gate__btn--ghost">Copy</button>
+    <button type="button" id="creds-enter" class="gate__btn">Enter the Portal</button>
+  </div>
+</div>
+
+<!-- ── App ──────────────────────────────────────────────────────── -->
+<div id="app" hidden>
+
+  <!-- Canvas -->
+  <div id="canvas-wrap" class="canvas-wrap">
+    <canvas id="map-canvas"></canvas>
+    <canvas id="overlay-canvas"></canvas>
+    <canvas id="ann-canvas"></canvas>
+    <div id="no-map" class="no-map" aria-hidden="true">
+      <span class="no-map__rune">ᚷ</span>
+      <span class="no-map__text">No map selected</span>
+    </div>
+  </div>
+
+  <!-- Status pill — top right -->
+  <div id="status-pill" class="status-pill">
+    <div id="table-dot" class="status-pill__dot"></div>
+    <span id="status-id" class="status-pill__id">——</span>
+    <button id="session-rotate" class="status-pill__action" hidden aria-label="New session code">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.57-8.38"/></svg>
+    </button>
+    <button id="logout-btn" class="status-pill__action" aria-label="Log out">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </button>
+  </div>
+
+  <!-- Logout confirmation -->
+  <div id="logout-modal" class="confirm" hidden>
+    <div class="confirm__box">
+      <span class="confirm__rune" aria-hidden="true">ᛟ</span>
+      <h2 class="confirm__title">Leave the portal?</h2>
+      <p class="confirm__text">Your session stays intact — re-enter any time with your ID and password.</p>
+      <div class="confirm__actions">
+        <button id="logout-cancel" class="confirm__btn confirm__btn--ghost">Stay</button>
+        <button id="logout-confirm" class="confirm__btn confirm__btn--danger">Log Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Styled text-input modal (replaces window.prompt) -->
+  <div id="text-modal" class="confirm" hidden>
+    <div class="confirm__box">
+      <h2 class="confirm__title" id="text-modal-title">Name</h2>
+      <input id="text-modal-input" class="text-modal__input" type="text" autocomplete="off" spellcheck="false" />
+      <div id="text-modal-swatches" class="swatch-row" hidden></div>
+      <div class="confirm__actions">
+        <button id="text-modal-cancel" class="confirm__btn confirm__btn--ghost">Cancel</button>
+        <button id="text-modal-ok" class="confirm__btn confirm__btn--danger">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VP Lock badge — top center -->
+  <div id="vp-lock-badge" class="vp-lock-badge" hidden>
+    <span class="vp-lock-badge__text">Viewport Locked</span>
+  </div>
+
+  <!-- Left toolbar — floating icon strip -->
+  <div class="toolbar toolbar--left" id="toolbar-left">
+
+    <!-- Draw mode toggle -->
+    <button class="tool" id="tool-draw" aria-label="Draw" data-tip="Draw">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+    </button>
+
+    <div class="tool-divider"></div>
+
+    <!-- Maps -->
+    <button class="tool" id="tool-maps" aria-label="Maps" data-tip="Maps">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7l6-4 6 4 6-4v14l-6 4-6-4-6 4V7z"/><path d="M9 3v14M15 7v14"/></svg>
+    </button>
+
+    <!-- Campaign -->
+    <button class="tool" id="tool-campaign" aria-label="Campaign" data-tip="Campaign">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 22V4a1 1 0 0 1 1-1h13l-2.5 4L18 11H6"/><line x1="4" y1="22" x2="4" y2="14"/></svg>
+    </button>
+
+    <!-- Fit table screen with map -->
+    <button class="tool" id="tool-fit" aria-label="Fit table screen" data-tip="Fill Table Screen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+    </button>
+
+    <div class="tool-divider"></div>
+
+    <!-- Grid toggle -->
+    <button class="tool" id="tool-grid" aria-label="Grid" data-tip="Grid">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+    </button>
+
+    <div class="tool-divider"></div>
+
+    <!-- Viewport Lock -->
+    <button class="tool" id="tool-vplock" aria-label="Lock Viewport" data-tip="Lock Viewport">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+    </button>
+
+    <div class="tool-divider"></div>
+
+    <!-- Curtain (hide table view) -->
+    <button class="tool" id="tool-curtain" aria-label="Curtain" data-tip="Hide Table">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+    </button>
+
+  </div>
+
+  <!-- Annotation toolbar — shown when draw mode active -->
+  <div id="ann-bar" class="ann-bar" hidden>
+    <!-- Color swatches -->
+    <button class="ann-color" id="ann-c0" data-color="#ff3333" style="--c:#ff3333" aria-label="Red"></button>
+    <button class="ann-color" id="ann-c1" data-color="#ff9900" style="--c:#ff9900" aria-label="Orange"></button>
+    <button class="ann-color" id="ann-c2" data-color="#ffee33" style="--c:#ffee33" aria-label="Yellow"></button>
+    <button class="ann-color" id="ann-c3" data-color="#44dd44" style="--c:#44dd44" aria-label="Green"></button>
+    <button class="ann-color" id="ann-c4" data-color="#4488ff" style="--c:#4488ff" aria-label="Blue"></button>
+    <button class="ann-color" id="ann-c5" data-color="#ffffff" style="--c:#ffffff" aria-label="White"></button>
+    <div class="ann-bar__divider"></div>
+    <!-- Brush sizes -->
+    <button class="ann-brush" id="ann-b0" data-brush="2"  aria-label="Fine"><span class="ann-brush__dot" style="width:3px;height:3px"></span></button>
+    <button class="ann-brush" id="ann-b1" data-brush="5"  aria-label="Medium"><span class="ann-brush__dot" style="width:6px;height:6px"></span></button>
+    <button class="ann-brush" id="ann-b2" data-brush="12" aria-label="Thick"><span class="ann-brush__dot" style="width:12px;height:12px"></span></button>
+    <button class="ann-brush" id="ann-b3" data-brush="28" aria-label="Highlight"><span class="ann-brush__dot" style="width:20px;height:20px;opacity:.4"></span></button>
+    <div class="ann-bar__divider"></div>
+    <!-- Eraser -->
+    <button class="ann-tool" id="ann-erase" aria-label="Eraser">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 20H7L3 16l10-10 7 7-2.5 2.5"/><path d="M6.0 11.0l7 7"/></svg>
+    </button>
+    <div class="ann-bar__divider"></div>
+    <!-- Undo / Clear -->
+    <button class="ann-tool" id="ann-undo" aria-label="Undo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7v6h6"/><path d="M3 13A9 9 0 1 0 6 6.7L3 13"/></svg>
+    </button>
+    <button class="ann-tool" id="ann-clear" aria-label="Clear all">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+    </button>
+  </div>
+
+  <!-- Bottom-left — day/night icons -->
+  <div class="daynight-bar" id="daynight-bar">
+    <button class="dn-btn dn-btn--active" data-mode="day" aria-label="Day">
+      <!-- sun -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+    <button class="dn-btn" data-mode="dawn" aria-label="Dawn">
+      <!-- sunrise -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12a7 7 0 0 1 14 0"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="4.22" y1="9.22" x2="6.34" y2="11.34"/><line x1="19.78" y1="9.22" x2="17.66" y2="11.34"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+    </button>
+    <button class="dn-btn" data-mode="dusk" aria-label="Dusk">
+      <!-- sunset -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="9" x2="12" y2="2"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/></svg>
+    </button>
+    <button class="dn-btn" data-mode="night" aria-label="Night">
+      <!-- moon -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+
+  <!-- Bottom-right — rotate + zoom controls -->
+  <div class="zoom-bar" id="zoom-bar">
+    <button class="zoom-btn" id="tool-rot-ccw" aria-label="Rotate 90° CCW">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 2v6h6"/><path d="M2.66 15.57a10 10 0 1 0 .57-8.38"/></svg>
+    </button>
+    <div class="zoom-bar__divider"></div>
+    <button class="zoom-btn" id="zoom-in"  aria-label="Zoom in">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+    <span class="zoom-val" id="zoom-val">100%</span>
+    <button class="zoom-btn" id="zoom-out" aria-label="Zoom out">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+    <div class="zoom-bar__divider"></div>
+    <button class="zoom-btn" id="tool-rot-cw" aria-label="Rotate 90° CW">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.57-8.38"/></svg>
+    </button>
+    <div class="zoom-bar__divider"></div>
+    <!-- Axis lock: cycles off → H → V -->
+    <button class="zoom-btn" id="tool-axis-lock" aria-label="Axis lock">
+      <svg id="axis-lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><line x1="12" y1="5" x2="12" y2="19"/></svg>
+    </button>
+  </div>
+
+  <!-- Grid sliders — appear when grid is on -->
+  <div id="grid-slider-wrap" class="grid-slider-wrap" hidden>
+    <div class="grid-slider-row">
+      <span class="grid-slider-label">Size</span>
+      <input id="grid-size" class="grid-slider" type="range" min="0" max="4" value="1" step="1" aria-label="Grid size" />
+      <span id="grid-size-val" class="grid-slider-val">60</span>
+    </div>
+    <div class="grid-slider-row">
+      <span class="grid-slider-label">Opacity</span>
+      <input id="grid-opacity" class="grid-slider" type="range" min="0" max="100" value="55" step="1" aria-label="Grid opacity" />
+      <span id="grid-opacity-val" class="grid-slider-val">55</span>
+    </div>
+  </div>
+
+  <!-- ── Drawers ─────────────────────────────────────────────────── -->
+
+  <!-- Maps drawer -->
+  <div id="drawer-maps" class="drawer" hidden>
+    <div class="drawer__header">
+      <span class="drawer__title" id="drawer-title">Maps</span>
+      <div class="drawer__actions">
+        <button class="drawer__new" id="new-folder-btn" hidden aria-label="New folder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><line x1="12" y1="11" x2="12" y2="16"/><line x1="9.5" y1="13.5" x2="14.5" y2="13.5"/></svg>
+          Folder
+        </button>
+        <button class="drawer__upload" id="upload-btn" hidden aria-label="Upload map">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Upload
+        </button>
+      </div>
+    </div>
+    <div id="breadcrumb" class="breadcrumb" hidden></div>
+    <div id="upload-bar" class="upload-bar" hidden><div id="upload-fill" class="upload-bar__fill"></div></div>
+    <input id="map-file" type="file" accept="image/*" hidden />
+    <div id="maps-grid" class="maps-grid"></div>
+
+    <!-- In-drawer panel: action menu / move-destination picker -->
+    <div id="drawer-panel" class="drawer-panel" hidden>
+      <div class="drawer-panel__head">
+        <button id="panel-back" class="drawer-panel__back" aria-label="Back">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span class="drawer-panel__title" id="panel-title">Actions</span>
+      </div>
+      <div id="panel-list" class="drawer-panel__list"></div>
+    </div>
+  </div>
+
+  <!-- Campaign drawer — ordered, reorderable playlist with collapsible sections -->
+  <div id="drawer-campaign" class="drawer drawer--campaign" hidden>
+    <div class="drawer__header">
+      <span class="drawer__title">Campaign</span>
+      <button class="drawer__new" id="camp-section-btn" aria-label="Add section">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="13" y2="18"/></svg>
+        Section
+      </button>
+    </div>
+    <div id="campaign-list" class="campaign-list"></div>
+  </div>
+
+
+</div><!-- /app -->
+
+<script type="module" src="/dm/script/dm.js?v=32"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+x-baseline: &baseline
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  cartomancer:
+    <<: *baseline
+    build: .
+    container_name: cartomancer
+    env_file:
+      - .env
+    volumes:
+      - ./data:/data
+      - ./static:/static
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    environment:
+      - TZ=Africa/Johannesburg
+    networks:
+      - cloudflare-gateway
+
+networks:
+  cloudflare-gateway:
+    external: true

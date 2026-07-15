@@ -1,0 +1,221 @@
+/* ══ GRIMOIRE TABLE — The world the players see ═══════════════════ */
+
+html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+
+/* ── Join screen ─────────────────────────────────────────────────── */
+
+.join {
+  position: fixed; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg); overflow: hidden;
+}
+
+.join__atmo {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 55% 45% at 30% 35%, rgba(139,26,26,0.09) 0%, transparent 65%),
+    radial-gradient(ellipse 40% 35% at 70% 65%, rgba(100,55,10,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 60% at 50% 50%, rgba(20,8,40,0.4) 0%, transparent 80%);
+  animation: atmo-drift 18s ease-in-out infinite alternate;
+}
+@keyframes atmo-drift {
+  from { transform: scale(1); }
+  to   { transform: scale(1.05); }
+}
+
+.join__panel {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: 0.85rem;
+  width: min(380px, 88vw);
+  padding: 2.5rem 2rem 2rem;
+  background: rgba(12, 8, 20, 0.88);
+  border: 1px solid rgba(139,26,26,0.28);
+  border-radius: 20px;
+  backdrop-filter: blur(24px);
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.04) inset, 0 32px 80px rgba(0,0,0,0.6);
+}
+
+.join__rune {
+  font-family: var(--serif); font-size: 2.8rem; line-height: 1;
+  color: var(--crimson-hi);
+  text-shadow: 0 0 30px var(--crimson-glow);
+  animation: rune-breathe 3.5s ease-in-out infinite;
+}
+@keyframes rune-breathe {
+  0%,100% { opacity:.65; text-shadow: 0 0 16px var(--crimson-glow); }
+  50%     { opacity:1;   text-shadow: 0 0 48px var(--crimson-glow); }
+}
+
+.join__title {
+  font-size: 1.1rem; font-weight: 700;
+  letter-spacing: 0.3em; color: var(--bone); text-transform: uppercase;
+}
+
+.join__sub {
+  font-size: 0.6rem; letter-spacing: 0.18em;
+  color: var(--bone-muted); text-transform: uppercase;
+  margin-top: -0.4rem;
+}
+
+.join__form {
+  display: flex; flex-direction: column; gap: 0.65rem;
+  width: 100%; margin-top: 0.5rem;
+}
+
+.join__row { display: flex; flex-direction: column; }
+
+.join__input {
+  width: 100%; padding: 0.8rem 1rem;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(139,26,26,0.35);
+  border-radius: 10px;
+  color: var(--bone); font-size: 1.05rem;
+  letter-spacing: 0.2em; text-align: center; text-transform: uppercase;
+  transition: border-color .15s, box-shadow .15s;
+}
+.join__input:focus {
+  outline: none; border-color: var(--crimson-hi);
+  box-shadow: 0 0 0 3px var(--crimson-dim);
+}
+
+.join__btn {
+  margin-top: 0.25rem; padding: 0.85rem;
+  background: var(--crimson); border-radius: 10px;
+  color: var(--bone); font-size: 0.78rem; font-weight: 700;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  transition: background .15s, box-shadow .15s;
+}
+.join__btn:hover { background: var(--crimson-hi); box-shadow: 0 0 24px var(--crimson-glow); }
+
+.join__error { font-size: 0.68rem; color: var(--danger-hi); text-align: center; }
+
+/* ── Table canvas layers ─────────────────────────────────────────── */
+
+#table { position: fixed; inset: 0; background: #000; overflow: hidden; }
+
+.table__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.table__canvas--env { pointer-events: none; mix-blend-mode: screen; opacity: 0.6; }
+.table__canvas--ov  { pointer-events: none; }
+.table__canvas--ann { pointer-events: none; }
+
+/* ── HUD ─────────────────────────────────────────────────────────── */
+
+.table__hud {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 14px;
+  background: rgba(7,5,12,0.55);
+  border: 1px solid rgba(255,255,255,0.05); border-top: none;
+  border-radius: 0 0 12px 12px;
+  backdrop-filter: blur(10px);
+  z-index: 10; opacity: 0.4; transition: opacity .3s;
+}
+.table__hud:hover { opacity: 1; }
+
+.hud__dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--bone-dim); flex-shrink: 0; transition: background .3s;
+}
+.hud__dot--on  { background: var(--safe-hi); box-shadow: 0 0 5px var(--safe-hi); }
+.hud__dot--off { background: var(--danger-hi); }
+.hud__dot--connecting { background: var(--warn-hi); animation: dot-pulse 1s ease-in-out infinite; }
+@keyframes dot-pulse { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+.hud__id  { font-size: 0.58rem; letter-spacing: 0.18em; color: var(--bone-muted); }
+.hud__sep { font-size: 0.58rem; color: var(--bone-dim); }
+.hud__tod {
+  display: flex; align-items: center;
+  line-height: 0;
+}
+
+/* ── Curtain — solid ink blackout ────────────────────────────────── */
+
+.curtain {
+  position: absolute; inset: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.curtain__veil {
+  position: absolute; inset: 0;
+  background: #07050C;
+  opacity: 0;
+}
+
+.curtain--active .curtain__veil {
+  animation: ink-flood 0.7s cubic-bezier(0.4,0,0.2,1) forwards;
+}
+
+.curtain:not(.curtain--active) .curtain__veil {
+  animation: ink-retract 0.5s cubic-bezier(0.4,0,0.2,1) forwards;
+}
+
+@keyframes ink-flood   { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ink-retract { from { opacity: 1; } to { opacity: 0; } }
+
+/* Curtain content */
+.curtain__content {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; align-items: center; gap: 2rem;
+  opacity: 0;
+}
+
+.curtain--active .curtain__content {
+  animation: curtain-content-in 0.5s ease-out 0.55s forwards;
+}
+
+.curtain:not(.curtain--active) .curtain__content {
+  animation: curtain-content-out 0.3s ease-in forwards;
+}
+
+@keyframes curtain-content-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes curtain-content-out {
+  from { opacity: 1; } to { opacity: 0; }
+}
+
+/* Rune SVG */
+.curtain__rune-svg {
+  width: 120px; height: 150px;
+  overflow: visible;
+}
+
+.curtain__rune-path {
+  stroke: var(--crimson-hi);
+  stroke-width: 4;
+  fill: none;
+  stroke-dasharray: 200;
+  stroke-dashoffset: 200;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 14px var(--crimson-glow));
+}
+
+.curtain--active .curtain__rune-path {
+  animation:
+    rune-draw 0.9s ease-out 0.6s forwards,
+    rune-pulse 3.5s ease-in-out 1.6s infinite;
+}
+
+@keyframes rune-draw { to { stroke-dashoffset: 0; } }
+
+@keyframes rune-pulse {
+  0%,100% { filter: drop-shadow(0 0 10px var(--crimson-glow)); opacity: 0.85; }
+  50%     { filter: drop-shadow(0 0 30px var(--crimson-glow)) drop-shadow(0 0 60px rgba(139,26,26,0.5)); opacity: 1; }
+}
+
+.curtain__label {
+  font-family: var(--serif);
+  font-size: 0.75rem; letter-spacing: 0.55em;
+  color: rgba(234,224,206,0.55); text-transform: uppercase;
+}
+
+/* ── Reduced motion ──────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .curtain--active .curtain__veil { animation: none; opacity: 1; }
+  .curtain--active .curtain__content { animation: none; opacity: 1; }
+  .curtain--active .curtain__rune-path { animation: none; stroke-dashoffset: 0; }
+  .curtain:not(.curtain--active) .curtain__veil { animation: none; opacity: 0; }
+  .curtain:not(.curtain--active) .curtain__content { animation: none; opacity: 0; }
+}

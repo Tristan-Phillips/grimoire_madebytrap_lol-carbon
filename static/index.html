@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grimoire</title>
+  <meta name="robots" content="noindex" />
+  <link rel="stylesheet" href="/shared/style/base.css?v=3" />
+  <style>
+    html, body { height: 100%; overflow: hidden; }
+
+    body {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100dvh; position: relative;
+    }
+
+    /* ── Background & embers ─────────────────────────────────────── */
+    .world {
+      position: fixed; inset: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 20%, rgba(60,10,10,0.35) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 20% 80%, rgba(80,40,5,0.15) 0%, transparent 55%),
+        radial-gradient(ellipse 60% 50% at 80% 75%, rgba(30,5,50,0.2) 0%, transparent 55%),
+        #07050C;
+    }
+    .embers { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+    .ember {
+      position: absolute; border-radius: 50%;
+      background: var(--gold-hi);
+      animation: float-up linear infinite; opacity: 0;
+    }
+    @keyframes float-up {
+      0%   { transform: translateY(0) translateX(0); opacity: 0; }
+      10%  { opacity: 0.6; }
+      90%  { opacity: 0.3; }
+      100% { transform: translateY(-120vh) translateX(var(--drift)); opacity: 0; }
+    }
+
+    /* ── Rune intro (fullscreen, fades out) ──────────────────────── */
+    .intro {
+      position: fixed; inset: 0; z-index: 20;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 2rem;
+      background: var(--bg);
+      transition: opacity 0.8s ease-out;
+    }
+    .intro.intro--gone { opacity: 0; pointer-events: none; }
+
+    .intro__bg {
+      position: absolute; inset: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 60% 50% at 50% 40%, rgba(139,26,26,0.08) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 30% at 50% 55%, rgba(196,146,42,0.04) 0%, transparent 60%);
+    }
+
+    /* Ring stage */
+    .intro__stage {
+      position: relative; width: 240px; height: 240px; flex-shrink: 0;
+    }
+    .intro__ring {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+    }
+    .intro__ring-draw {
+      transform-origin: center; transform: rotate(-90deg);
+      animation: ring-draw 1.6s ease-out 0.3s forwards;
+    }
+    .intro__ring-inner {
+      transform-origin: center; transform: rotate(-90deg);
+      animation: ring-draw 1.2s ease-out 0.8s forwards;
+    }
+    @keyframes ring-draw { to { stroke-dashoffset: 0; } }
+
+    .intro__rune {
+      position: absolute; top: 50%; left: 50%;
+      font-family: var(--serif); font-size: 0.95rem;
+      color: var(--gold-hi); opacity: 0;
+      text-shadow: 0 0 8px var(--gold);
+      animation: rune-appear 0.4s ease-out forwards;
+      user-select: none;
+    }
+    .intro__rune[data-i="0"] { transform: translate(calc(-50% + 0px),   calc(-50% - 112px)); animation-delay: 0.4s; }
+    .intro__rune[data-i="1"] { transform: translate(calc(-50% + 79px),  calc(-50% - 79px));  animation-delay: 0.55s; }
+    .intro__rune[data-i="2"] { transform: translate(calc(-50% + 112px), calc(-50% + 0px));   animation-delay: 0.7s; }
+    .intro__rune[data-i="3"] { transform: translate(calc(-50% + 79px),  calc(-50% + 79px));  animation-delay: 0.85s; }
+    .intro__rune[data-i="4"] { transform: translate(calc(-50% + 0px),   calc(-50% + 112px)); animation-delay: 1.0s; }
+    .intro__rune[data-i="5"] { transform: translate(calc(-50% - 79px),  calc(-50% + 79px));  animation-delay: 1.15s; }
+    .intro__rune[data-i="6"] { transform: translate(calc(-50% - 112px), calc(-50% + 0px));   animation-delay: 1.3s; }
+    .intro__rune[data-i="7"] { transform: translate(calc(-50% - 79px),  calc(-50% - 79px));  animation-delay: 1.45s; }
+    @keyframes rune-appear {
+      from { opacity: 0; filter: blur(4px); }
+      to   { opacity: 0.75; filter: blur(0); }
+    }
+
+    .intro__orb {
+      position: absolute; top: 50%; left: 50%;
+      width: 20px; height: 20px; transform: translate(-50%, -50%);
+      border-radius: 50%; background: var(--crimson-hi);
+      box-shadow: 0 0 12px 4px var(--crimson-glow), 0 0 32px 8px rgba(139,26,26,0.2);
+      opacity: 0; animation: orb-pulse 2.5s ease-in-out 1.6s infinite;
+    }
+    @keyframes orb-pulse {
+      0%,100% { opacity:.7; box-shadow: 0 0 12px 4px var(--crimson-glow), 0 0 32px 8px rgba(139,26,26,0.2); }
+      50%     { opacity:1;  box-shadow: 0 0 20px 8px var(--crimson-glow), 0 0 48px 16px rgba(139,26,26,0.3); }
+    }
+
+    /* Title block */
+    .intro__text {
+      text-align: center; opacity: 0;
+      animation: fade-up 0.7s ease-out 1.7s forwards;
+    }
+    .intro__title {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 6vw, 3.2rem); font-weight: 700;
+      letter-spacing: 0.12em; color: var(--bone);
+      text-shadow: 0 0 40px rgba(139,26,26,0.5), 0 2px 0 rgba(0,0,0,0.8);
+      margin-bottom: 0.35rem;
+    }
+    .intro__sub {
+      font-size: 0.65rem; letter-spacing: 0.25em;
+      color: var(--bone-muted); text-transform: uppercase;
+    }
+
+    /* Enter hint — fades in last, triggers dismissal on click */
+    .intro__hint {
+      font-size: 0.6rem; letter-spacing: 0.28em;
+      color: var(--bone-dim); text-transform: uppercase;
+      opacity: 0; animation: fade-up 0.5s ease-out 2.5s forwards;
+      cursor: pointer; border: none; background: none;
+      transition: color .2s;
+    }
+    .intro__hint:hover { color: var(--bone-muted); }
+
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .intro__ring-draw, .intro__ring-inner { stroke-dashoffset: 0; }
+      .intro__rune { opacity: 0.75; }
+      .intro__orb { opacity: 0.7; animation: none; }
+      .intro__text, .intro__hint { opacity: 1; transform: none; animation: none; }
+    }
+
+    /* ── Portal scene (hidden until intro dismissed) ─────────────── */
+    .scene {
+      position: relative; z-index: 1;
+      display: flex; flex-direction: column;
+      align-items: center; gap: 0;
+      text-align: center; padding: 2rem 1.5rem;
+      opacity: 0; transition: opacity 0.8s ease-out 0.1s;
+    }
+    .scene.scene--visible { opacity: 1; }
+
+    .scene__eyebrow {
+      font-size: clamp(0.55rem, 1.2vw, 0.65rem);
+      letter-spacing: 0.35em; color: var(--gold);
+      text-transform: uppercase; margin-bottom: 0.6rem;
+    }
+    .scene__title {
+      font-size: clamp(1.8rem, 6vw, 3.2rem); font-weight: 700;
+      letter-spacing: 0.18em; color: var(--bone);
+      text-transform: uppercase; line-height: 1.1;
+      margin-bottom: 0.75rem;
+    }
+    .scene__tagline {
+      font-size: clamp(0.7rem, 1.5vw, 0.82rem);
+      letter-spacing: 0.1em; color: var(--bone-muted);
+      line-height: 1.8; max-width: 42ch;
+      margin-bottom: 3rem;
+    }
+
+    /* Portal cards */
+    .portals { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+
+    .portal {
+      position: relative;
+      display: flex; flex-direction: column; align-items: flex-start;
+      gap: 0.6rem; padding: 1.4rem 1.6rem; width: 180px;
+      background: rgba(12,8,20,0.7);
+      border: 1px solid rgba(196,43,43,0.18); border-radius: 16px;
+      backdrop-filter: blur(20px);
+      cursor: pointer; text-decoration: none; overflow: hidden;
+      transition: border-color .2s, box-shadow .2s, transform .2s var(--ease-expo);
+    }
+    .portal::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(196,43,43,0.06) 0%, transparent 70%);
+      pointer-events: none; opacity: 0; transition: opacity .2s;
+    }
+    .portal:hover { border-color: rgba(196,43,43,0.45); box-shadow: 0 0 30px rgba(139,26,26,0.2); transform: translateY(-3px); }
+    .portal:hover::before { opacity: 1; }
+    .portal:active { transform: translateY(-1px); }
+
+    .portal__role { font-size: 0.55rem; letter-spacing: 0.22em; color: var(--bone-muted); text-transform: uppercase; }
+    .portal__icon { width: 28px; height: 28px; color: var(--crimson-hi); margin: 0.2rem 0; filter: drop-shadow(0 0 8px var(--crimson-glow)); }
+    .portal__name { font-size: 1rem; font-weight: 700; letter-spacing: 0.12em; color: var(--bone); }
+    .portal__desc { font-size: 0.58rem; letter-spacing: 0.04em; color: var(--bone-muted); line-height: 1.6; }
+
+    .portal--table .portal__icon { color: var(--gold-hi); filter: drop-shadow(0 0 8px var(--gold-glow)); }
+    .portal--table { border-color: rgba(184,130,30,0.18); }
+    .portal--table:hover { border-color: rgba(232,184,75,0.4); box-shadow: 0 0 30px rgba(184,130,30,0.15); }
+    .portal--table::before { background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(232,184,75,0.05) 0%, transparent 70%); }
+
+    .scene__version {
+      margin-top: 2.5rem;
+      font-size: 0.58rem; letter-spacing: 0.14em; color: var(--bone-dim);
+    }
+  </style>
+</head>
+<body>
+
+<div class="world"></div>
+<div class="embers" id="embers"></div>
+
+<!-- ── Rune intro ─────────────────────────────────────────────────── -->
+<div id="intro" class="intro" role="presentation">
+  <div class="intro__bg" aria-hidden="true"></div>
+
+  <div class="intro__stage" aria-hidden="true">
+    <svg class="intro__ring" viewBox="0 0 240 240" fill="none">
+      <circle cx="120" cy="120" r="100" stroke="rgba(139,26,26,0.25)" stroke-width="1"/>
+      <circle class="intro__ring-draw" cx="120" cy="120" r="100"
+        stroke="#8B1A1A" stroke-width="1.5"
+        stroke-dasharray="628" stroke-dashoffset="628" stroke-linecap="round"/>
+      <circle cx="120" cy="120" r="72" stroke="rgba(196,146,42,0.12)" stroke-width="1" stroke-dasharray="3 6"/>
+      <circle class="intro__ring-inner" cx="120" cy="120" r="72"
+        stroke="rgba(196,146,42,0.35)" stroke-width="1"
+        stroke-dasharray="452" stroke-dashoffset="452" stroke-linecap="round"/>
+    </svg>
+    <span class="intro__rune" data-i="0">ᚠ</span>
+    <span class="intro__rune" data-i="1">ᚢ</span>
+    <span class="intro__rune" data-i="2">ᚦ</span>
+    <span class="intro__rune" data-i="3">ᚨ</span>
+    <span class="intro__rune" data-i="4">ᚱ</span>
+    <span class="intro__rune" data-i="5">ᚲ</span>
+    <span class="intro__rune" data-i="6">ᚷ</span>
+    <span class="intro__rune" data-i="7">ᚹ</span>
+    <div class="intro__orb" aria-hidden="true"></div>
+  </div>
+
+  <div class="intro__text">
+    <h1 class="intro__title">Grimoire</h1>
+    <p class="intro__sub">Live D&amp;D Map Control</p>
+  </div>
+
+  <button class="intro__hint" id="intro-enter" aria-label="Enter Grimoire">
+    tap to enter &nbsp;·&nbsp; ᚷ
+  </button>
+</div>
+
+<!-- ── Portal scene ───────────────────────────────────────────────── -->
+<main class="scene" id="scene">
+  <p class="scene__eyebrow">Live D&amp;D Map Control</p>
+  <h1 class="scene__title">Grimoire</h1>
+  <p class="scene__tagline">
+    The map is the world. <br/> The world is yours to command.
+  </p>
+
+  <nav class="portals" aria-label="Enter">
+
+    <a class="portal" href="/dm/">
+      <span class="portal__role">Dungeon Master</span>
+      <svg class="portal__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+      </svg>
+      <span class="portal__name">DM Portal</span>
+      <span class="portal__desc">Map control, sessions &amp; atmosphere</span>
+    </a>
+
+    <a class="portal portal--table" href="/table/">
+      <span class="portal__role">Players</span>
+      <svg class="portal__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <rect x="2" y="3" width="20" height="14" rx="2"/>
+        <path d="M8 21h8M12 17v4"/>
+      </svg>
+      <span class="portal__name">Table View</span>
+      <span class="portal__desc">Full-screen map display for the table</span>
+    </a>
+
+  </nav>
+
+  <p class="scene__version">Grimoire &nbsp;·&nbsp; GPL v3 &nbsp;·&nbsp; self-hosted</p>
+</main>
+
+<script>
+  // Embers — run during both intro and portal scene
+  const ec = document.getElementById('embers');
+  for (let i = 0; i < 18; i++) {
+    const e = document.createElement('div');
+    e.className = 'ember';
+    e.style.cssText = `left:${Math.random()*100}%;bottom:${-5+Math.random()*20}%;--drift:${(Math.random()-.5)*80}px;animation-duration:${8+Math.random()*14}s;animation-delay:${Math.random()*12}s;width:${1+Math.random()*2}px;height:${1+Math.random()*2}px;`;
+    ec.appendChild(e);
+  }
+
+  // Dismiss intro → reveal portal scene
+  function dismissIntro() {
+    const intro = document.getElementById('intro');
+    const scene = document.getElementById('scene');
+    intro.classList.add('intro--gone');
+    scene.classList.add('scene--visible');
+    intro.addEventListener('transitionend', () => intro.remove(), { once: true });
+  }
+
+  const enterBtn = document.getElementById('intro-enter');
+  enterBtn.addEventListener('click', dismissIntro);
+  // Also dismiss on any tap/click anywhere on the intro after the hint appears (2.5s delay)
+  document.getElementById('intro').addEventListener('click', dismissIntro);
+  // Auto-advance after 4.5s so it's not a blocker on returning visits
+  setTimeout(dismissIntro, 4500);
+</script>
+</body>
+</html>

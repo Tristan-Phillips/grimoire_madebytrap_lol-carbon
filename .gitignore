@@ -1,0 +1,15 @@
+.env
+.env.*
+/data/
+.DS_Store
+Thumbs.db
+*.swp
+*.key
+*.pem
+*.p12
+*.pfx
+.vscode/
+.idea/
+/cartomancer
+*.test
+coverage.out
