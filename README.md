@@ -70,5 +70,3 @@ docker compose up -d --build
 | Content (Original Design & Branding) | © Trap, all rights reserved |
 
 > **Data Privacy Note:** Any maps uploaded and session data generated during use are stored locally under the `data/` directory. This runtime data is entirely user-generated, is never tracked by version control, and remains strictly yours. The AGPLv3 license applies exclusively to the underlying source code.
-
-```
