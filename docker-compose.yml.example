@@ -12,19 +12,20 @@ services:
   cartomancer:
     <<: *baseline
     build: .
-    container_name: cartomancer
+    container_name: ${CONTAINER_NAME:-cartomancer}
     env_file:
       - .env
     volumes:
-      - ./data:/data
-      - ./static:/static
+      - ${DATA_VOLUME:-./data}:/data
+      - ${STATIC_VOLUME:-./static}:/static
       - /etc/timezone:/etc/timezone:ro
       - /etc/localtime:/etc/localtime:ro
     environment:
-      - TZ=Africa/Johannesburg
+      - TZ=${TIMEZONE:-Africa/Johannesburg}
     networks:
-      - cloudflare-gateway
+      - edge
 
 networks:
-  cloudflare-gateway:
-    external: true
+  edge:
+    name: ${NETWORK_NAME:-carbongod-madebytrap-lol-edge}
+    external: ${NETWORK_EXTERNAL:-true}
